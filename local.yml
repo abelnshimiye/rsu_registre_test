@@ -1,0 +1,48 @@
+
+services:
+  api: &api
+    build:
+      context: .
+      dockerfile: ./docker/local/django/Dockerfile
+    image: rsu_prod_api
+    container_name: rsu_prod_api
+    volumes:
+      - .:/app:z
+      - ./staticfiles:/app/staticfiles
+    ports:
+      - "8000:8000"
+    # expose:
+    #   - "8000"
+    env_file:
+      - ./.envs/.env.local
+    depends_on:
+      - postgres
+    command: /start
+    networks:
+      - rsu_prod_nw
+
+  postgres:
+    build:
+      context: .
+      dockerfile: ./docker/local/postgres/Dockerfile
+    image: rsu_prod_postgres
+    container_name: rsu_prod_postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - rsu_prod_postgres_data:/var/lib/postgresql/data
+    env_file:
+      - ./.envs/.env.local
+    networks:
+      - rsu_prod_nw
+
+  
+networks:
+  rsu_prod_nw:
+    external: true
+
+volumes:
+  rsu_prod_postgres_data: {}
+  rsu_prod_mailpit_data: {}
+  logs_store: {}
+  rsu_redis_prod_data: {}
